@@ -219,6 +219,9 @@
   .plus-codebox input:focus{outline:none;border-color:var(--brass)}
   .plus-codebtn{background:var(--navy);color:var(--paper);border:none;border-radius:4px;padding:0 20px;font-family:'Inter';font-weight:500;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
   .plus-codebtn:hover{background:var(--brass)}
+  .plus-recheck{background:none;border:none;color:var(--brass);font-family:'JetBrains Mono';font-size:11px;letter-spacing:.5px;margin-top:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .plus-recheck:hover{color:var(--navy)}
+  .plus-recheck:disabled{opacity:.5;cursor:default}
   .lockbadge{display:inline-block;font-family:'JetBrains Mono';font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--brass);border:1px solid var(--brass);border-radius:10px;padding:1px 6px;margin-left:6px;vertical-align:middle}
   .cnote .ser{font-family:'JetBrains Mono';font-style:normal;font-size:10.5px;color:var(--brass);letter-spacing:.5px}
   .spark{width:100%;height:40px;margin:4px 0;display:block}
@@ -420,7 +423,7 @@
   <div class="mrow"><button class="cancel" onclick="closeUpd()">Close</button><button class="save" onclick="saveUpd()">Record</button></div>
 </div></div>
 
-<!-- Plus upgrade modal (MOCKUP) -->
+<!-- Plus upgrade modal -->
 <div class="ov" id="ovplus"><div class="modal plusmodal">
   <div class="plus-badge">WorthGauge Plus</div>
   <h2 class="plus-h">Protect your collection</h2>
@@ -433,13 +436,10 @@
   <div class="plus-price">
     <span class="plus-amt">$49</span><span class="plus-per">one-time · lifetime access</span>
   </div>
-  <a class="plus-cta" href="https://buymeacoffee.com/worthgauge" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Support &amp; Unlock — then enter your code below</a>
-  <div class="plus-codebox">
-    <input id="plusCode" type="text" placeholder="Enter your unlock code" autocomplete="off">
-    <button class="plus-codebtn" onclick="applyCode()">Unlock</button>
-  </div>
+  <a class="plus-cta" href="https://buymeacoffee.com/worthgauge" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Support $49 &amp; unlock →</a>
+  <button class="plus-recheck" id="plusRecheck" onclick="recheckPlus()">Already supported? Check again</button>
   <div id="plusCodeMsg" class="authmsg" style="margin-top:8px"></div>
-  <div class="plus-note">After supporting, you'll receive an unlock code. Enter it above to activate Plus on your account.</div>
+  <div class="plus-note">Once you've supported, email <b>worthgauge@gmail.com</b> from the same address you signed in with and I'll switch Plus on — same day, usually within the hour. It's done by hand for now, so it's a person reading it, not a robot.</div>
   <button class="plus-close" onclick="closeUpgrade()">Maybe later</button>
 </div></div>
 
@@ -516,37 +516,60 @@ async function signOut(){await sb.auth.signOut();user=null;items=[];location.rel
 
 // Demo mode: explore a sample collection with no account. Read-only feel; changes are not saved.
 let demoMode=false;
-// --- MOCKUP premium state (not real billing; front-end prototype only) ---
-let isPlus=false;
-const PLUS_CODE="WGPLUS2026"; // the unlock code given to BMAC supporters
 
-// load this user's Plus status from their profile (creates row if missing)
+/* ============================================================
+   PLUS ACCESS
+
+   This used to be a hardcoded unlock code sitting in this file,
+   checked in the browser, after which the browser wrote
+   profiles.is_plus = true on itself. Anyone who opened View Source had
+   the code, and anyone who opened the console didn't even need it — the
+   page granted its own access.
+
+   Access now lives in a plus_users table that only the server can write,
+   read through is_plus(), which takes the email from the VERIFIED auth
+   token rather than from anything this page sends. There is nothing here
+   left to bypass, because there is nothing here that decides.
+   ============================================================ */
+let isPlus=false;
+
 async function loadPlus(){
   if(!user){isPlus=false;return;}
   try{
-    let {data,error}=await sb.from("profiles").select("is_plus").eq("id",user.id).maybeSingle();
-    if(error){console.error(error);}
-    if(!data){ // create a profile row on first sign-in
-      await sb.from("profiles").insert({id:user.id,is_plus:false});
-      isPlus=false;
-    } else { isPlus=!!data.is_plus; }
-  }catch(e){console.error(e);isPlus=false;}
+    const {data,error}=await sb.rpc("is_plus");
+    if(error)throw error;
+    isPlus = data === true;
+  }catch(e){
+    /* Fail CLOSED. CardGauge's binder fails open, because locking
+       somebody out of cards they already saved is the worse outcome
+       there. Here the gated thing is a document nobody has paid for
+       yet, so a broken check should not hand it out. */
+    console.warn("[plus] check failed:",e.message);
+    isPlus=false;
+  }
 }
 
-// redeem the unlock code -> save Plus to the user's profile
-async function applyCode(){
-  const entered=($("plusCode").value||"").trim().toUpperCase();
-  const msg=$("plusCodeMsg");
-  if(!entered){msg.className="authmsg err";msg.textContent="Enter the code from your support confirmation.";return;}
-  if(entered!==PLUS_CODE){msg.className="authmsg err";msg.textContent="That code isn't valid. Check the message from your support confirmation.";return;}
-  if(!user){msg.className="authmsg err";msg.textContent="Please sign in first.";return;}
-  msg.className="authmsg";msg.textContent="Unlocking…";
-  try{
-    const {error}=await sb.from("profiles").upsert({id:user.id,is_plus:true});
-    if(error){msg.className="authmsg err";msg.textContent="Something went wrong. Try again.";return;}
-    isPlus=true;closeUpgrade();render();
-    setTimeout(()=>alert("✓ WorthGauge Plus unlocked. Thank you for your support!"),100);
-  }catch(e){msg.className="authmsg err";msg.textContent="Something went wrong. Try again.";}
+/* Somebody who supports in the BuyMeACoffee tab comes back to this one.
+   Re-check quietly on return so they don't have to hunt for a button. */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible")return;
+  if(!user||isPlus||demoMode)return;
+  loadPlus().then(()=>{ if(isPlus){closeUpgrade();render();} });
+});
+
+async function recheckPlus(){
+  const btn=$("plusRecheck"), msg=$("plusCodeMsg");
+  if(!user){msg.className="authmsg err";msg.textContent="Sign in first, then check again.";return;}
+  if(btn){btn.disabled=true;btn.textContent="Checking\u2026";}
+  await loadPlus();
+  if(isPlus){
+    closeUpgrade();render();
+    setTimeout(()=>alert("\u2713 WorthGauge Plus is active. Thank you for the support."),100);
+  } else {
+    msg.className="authmsg";
+    msg.textContent="Not showing yet. If you've already supported, email worthgauge@gmail.com from "+(user.email||"your account email")+" and I'll switch it on.";
+  }
+  if(btn){btn.disabled=false;btn.textContent="Already supported? Check again";}
 }
 function startDemo(){
   demoMode=true;
@@ -788,7 +811,11 @@ function exportCSV(){
 async function printStatement(){
   const active=items.filter(i=>!i.sold);
   if(active.length===0){alert("Add holdings before generating a statement.");return;}
-  // MOCKUP gate: if any holding has a photo and user isn't Plus, offer the upgrade
+  /* Free tier gets a plain statement; Plus gets one with photographs of
+     every item, which is what an insurer actually wants and what the
+     upgrade modal advertises. So the gate is on photos rather than on the
+     document itself — somebody documenting a collection can still walk
+     away with a usable record without paying. */
   const anyPhotos=active.some(i=>i.photo);
   if(anyPhotos && !isPlus && !demoMode){openUpgrade();return;}
   const d=new Date(), ds=d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
