@@ -79,6 +79,11 @@
   .tiein p{color:#cfc8bc;font-size:14.5px;max-width:480px;margin:0 auto 20px}
   .tiein .cta{display:inline-block;background:var(--brass);color:#fff;text-decoration:none;padding:13px 26px;border-radius:4px;font-weight:600;font-size:13.5px;letter-spacing:.5px;transition:.25s}
   .tiein .cta:hover{background:var(--brass2);color:var(--navy)}
+  /* State the price on the page, not at the wall. Somebody who reads a
+     whole guide about preparing for a claim and then discovers a fee
+     mid-way has been treated badly, however small the fee. */
+  .tiein .ti-price{margin:18px auto 0;padding-top:16px;border-top:1px solid rgba(189,154,85,.3);max-width:460px;font-size:12.5px;color:#b8b1a4;line-height:1.6}
+  .tiein .ti-price b{color:var(--brass2);font-weight:600}
 
   /* Insurer list */
   .insurers{display:grid;gap:14px;margin-top:8px}
@@ -157,7 +162,7 @@
     <h2>Getting your collection covered</h2>
     <ol class="check">
       <li><b>Inventory everything</b><span>List each item with its description, identifying marks (serial, cert, edition), and what you paid.</span></li>
-      <li><b>Establish current value</b><span>Record what each item is worth now — and keep that updated, since values change.</span></li>
+      <li><b>Establish current value</b><span>Record what each item is worth now — and keep that updated, since values change. For trading cards, <a href="https://www.cardgauge.com/card-scanner" target="_blank" rel="noopener" style="color:var(--brass);text-decoration:none;border-bottom:1px solid var(--line2)">CardGauge</a> gives you real sold prices free — what cards actually changed hands for, rather than what sellers are asking.</span></li>
       <li><b>Photograph your items</b><span>Clear photos showing condition and any certification labels. Insurers want visual proof an item exists and is in the condition claimed.</span></li>
       <li><b>Keep a dated record</b><span>A documented value history helps prove a value wasn't invented at claim time.</span></li>
       <li><b>Talk to an insurer</b><span>Bring your documentation to a licensed agent or specialty collectibles insurer and ask which coverage fits your collection.</span></li>
@@ -171,6 +176,7 @@
       <h3>WorthGauge does the documentation for you</h3>
       <p>Log your collection, track values, add photos, and generate an insurance-ready statement with a formal cover sheet — plus proof-of-ownership records for individual items. Exactly what you'll want in hand when you talk to an insurer or file a claim.</p>
       <a class="cta" href="https://worthgauge.com">Start documenting — free →</a>
+      <div class="ti-price"><b>Free</b> to log your collection, track values and export a CSV. The photo statement and per-item proof records are <b>$49 once</b> — no subscription.</div>
     </div>
   </section>
 
