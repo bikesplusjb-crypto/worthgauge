@@ -261,6 +261,12 @@
   @media(max-width:680px){.statement{grid-template-columns:1fr;gap:28px}.donutwrap{margin:0 auto}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.cgmove{margin:14px 0;border:1.5px solid #22c55e;border-radius:12px;padding:12px 14px;background:rgba(34,197,94,.08);font-family:Inter,Arial,sans-serif;text-align:left}
+.cgmove b{color:#16a34a}.cgmove p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:inherit;opacity:.9}
+.cgmove .go{display:block;margin-top:10px;background:#22c55e;color:#052e16;font-weight:900;text-align:center;border-radius:10px;padding:11px;font-size:15px;text-decoration:none;cursor:pointer;border:0;width:100%}
+.cgmove .alt{display:block;margin-top:8px;text-align:center;font-size:12.5px;text-decoration:underline;color:inherit;opacity:.8;cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -275,6 +281,7 @@
     <h2 class="authtitle">WorthGauge</h2>
     <div class="authtag">Know what your collection is worth.</div>
     <div class="authpitch">A private portfolio for collectibles — track cards, watches, sneakers, coins, art, and more in one place, and watch your value grow over time.</div>
+    <div class="cgmove"><b>WorthGauge is now part of CardGauge.</b><p>Your watches, sneakers and other items, real sold prices for your cards, and a photo insurance statement, all in one place.</p><a class="go" href="https://cardgauge.com/binder.html?utm_source=worthgauge&amp;utm_campaign=move">Go to CardGauge &rarr;</a></div>
     <a class="demobtn" href="/insurance.html" style="display:block;text-align:center;text-decoration:none">▸ New to Insuring a Collection? Read the Guide</a>
     <ul class="authfeat">
       <li>See your total collection value at a glance</li>
@@ -312,6 +319,9 @@
     <button onclick="location.reload()">Sign in to build your own →</button>
   </div>
   <div class="topbar fade"><span>Confidential · Holder's Statement</span><span style="display:flex;gap:16px;align-items:center"><a class="premium" href="https://buymeacoffee.com/worthgauge" target="_blank" rel="noopener">♥ Support</a><a id="signOutLink" onclick="signOut()" style="cursor:pointer;color:var(--mut);font-family:'JetBrains Mono';font-size:10px;letter-spacing:2px;text-transform:uppercase;display:none">Sign out</a></span></div>
+  <div class="cgmove" id="cgMove"><b>WorthGauge is now part of CardGauge.</b><p>Move your list in two taps: we download it, then you import it into your CardGauge binder (Other collectibles). Your cards get real sold prices there, and you get a photo insurance statement.</p><button class="go" onclick="cgMoveNow()">Move my collection to CardGauge &rarr;</button><a class="alt" onclick="exportCSV()">Or just download my list (CSV)</a></div>
+  <script>function cgMoveNow(){try{exportCSV();}catch(e){}setTimeout(function(){window.open('https://cardgauge.com/binder.html?wg=1&utm_source=worthgauge&utm_campaign=move','_blank');},600);}</script>
+
   <div class="doubrule"></div>
 
   <header class="lh fade" style="animation-delay:.08s">
